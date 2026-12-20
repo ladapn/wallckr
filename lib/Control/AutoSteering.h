@@ -1,6 +1,7 @@
 #ifndef AUTOSTEERING_H
 #define AUTOSTEERING_H
 
+#include "ControlValue.h"
 #include "IFilter.h"
 #include "MotionConstants.h"
 #include "Regulator.h"
@@ -56,7 +57,7 @@ public:
       break;
     }
 
-    return desired_servo;
+    return round_to_int(desired_servo);
   }
 
   SteeringState get_steering_state() { return automatic_state; }

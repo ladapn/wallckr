@@ -106,6 +106,29 @@ void test_step_N_10_float(void) {
   test_step<FILTER_N>(input, expected, sizeof(input) / sizeof(input[0]));
 }
 
+// The int filter truncates (3 * state + input) / 4 toward zero, so once the
+// remaining gap to the input is smaller than N it stops moving: a dead band of
+// N - 1 on the side away from zero. The float filter has no such band.
+void test_int_filter_stalls_short_of_target_float_does_not(void) {
+  constexpr int FILTER_N = 4;
+  const int TARGET = 15;
+  const int SETTLE_STEPS = 100;
+  ExpFilter<int, FILTER_N> int_filter;
+  ExpFilter<float, FILTER_N> float_filter;
+  int_filter.next(0);
+  float_filter.next(0);
+
+  int int_out = 0;
+  float float_out = 0;
+  for (int i = 0; i < SETTLE_STEPS; i++) {
+    int_out = int_filter.next(TARGET);
+    float_out = float_filter.next(TARGET);
+  }
+
+  TEST_ASSERT_EQUAL(TARGET - (FILTER_N - 1), int_out);
+  TEST_ASSERT_EQUAL_FLOAT(TARGET, float_out);
+}
+
 int main(int argc, char **argv) {
   UNITY_BEGIN();
 
@@ -113,6 +136,7 @@ int main(int argc, char **argv) {
   RUN_TEST(test_step_N_4_float);
   RUN_TEST(test_step_N_10_int);
   RUN_TEST(test_step_N_10_float);
+  RUN_TEST(test_int_filter_stalls_short_of_target_float_does_not);
 
   UNITY_END();
 
