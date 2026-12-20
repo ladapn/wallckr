@@ -83,19 +83,20 @@ public:
 
 // Pass-through regulator/filter stand-ins, same as test_auto_steering.cpp, so
 // AutoSteering's output is deterministic and easy to predict here.
-class IdentityRegulator : public Regulator<int> {
+// They use ControlValue because Robot takes AutoSteering<ControlValue>.
+class IdentityRegulator : public Regulator<ControlValue> {
 protected:
-  int regulator_equation(int e) override { return e; }
+  ControlValue regulator_equation(ControlValue e) override { return e; }
 
 public:
   // Action limits mirror Regulator's old hardcoded defaults - irrelevant to
   // what this test double is standing in for here.
-  IdentityRegulator() : Regulator<int>(1, 0, 0, 45, -30) {}
+  IdentityRegulator() : Regulator<ControlValue>(1, 0, 0, 45, -30) {}
 };
 
-class IdentityFilter : public IFilter<int> {
+class IdentityFilter : public IFilter<ControlValue> {
 public:
-  int next(int input) override { return input; }
+  ControlValue next(ControlValue input) override { return input; }
 };
 
 const int SIDE_DISTANCE_SETPOINT_CM = 25;
@@ -138,8 +139,8 @@ void test_perform_status_check_battery_ok_does_not_warn(void) {
 
   IdentityRegulator regulator;
   IdentityFilter filter;
-  AutoSteering<int> wall_following_steering(SIDE_DISTANCE_SETPOINT_CM,
-                                            regulator, filter);
+  AutoSteering<ControlValue> wall_following_steering(SIDE_DISTANCE_SETPOINT_CM,
+                                                     regulator, filter);
 
   SimulatedUART command_stream;
   OvladackaParser command_parser;
@@ -178,8 +179,8 @@ void test_perform_status_check_battery_dead_disables_motion_and_sensing(void) {
 
   IdentityRegulator regulator;
   IdentityFilter filter;
-  AutoSteering<int> wall_following_steering(SIDE_DISTANCE_SETPOINT_CM,
-                                            regulator, filter);
+  AutoSteering<ControlValue> wall_following_steering(SIDE_DISTANCE_SETPOINT_CM,
+                                                     regulator, filter);
 
   SimulatedUART command_stream;
   OvladackaParser command_parser;
@@ -236,8 +237,8 @@ void test_perform_automatic_action_updates_command_when_automatic(void) {
 
   IdentityRegulator regulator;
   IdentityFilter filter;
-  AutoSteering<int> wall_following_steering(SIDE_DISTANCE_SETPOINT_CM,
-                                            regulator, filter);
+  AutoSteering<ControlValue> wall_following_steering(SIDE_DISTANCE_SETPOINT_CM,
+                                                     regulator, filter);
 
   SimulatedUART command_stream;
   OvladackaParser command_parser;
@@ -287,8 +288,8 @@ void test_perform_automatic_action_ignored_when_manual(void) {
 
   IdentityRegulator regulator;
   IdentityFilter filter;
-  AutoSteering<int> wall_following_steering(SIDE_DISTANCE_SETPOINT_CM,
-                                            regulator, filter);
+  AutoSteering<ControlValue> wall_following_steering(SIDE_DISTANCE_SETPOINT_CM,
+                                                     regulator, filter);
 
   // ':f!' is the RIGHT_CIRCLE command, which toggles automatic operation off.
   char in_data[] = ":f!";
@@ -334,8 +335,8 @@ void test_check_external_command_speed_applies_through_motion(void) {
 
   IdentityRegulator regulator;
   IdentityFilter filter;
-  AutoSteering<int> wall_following_steering(SIDE_DISTANCE_SETPOINT_CM,
-                                            regulator, filter);
+  AutoSteering<ControlValue> wall_following_steering(SIDE_DISTANCE_SETPOINT_CM,
+                                                     regulator, filter);
 
   // ':a!' is the UP command, which increases desired speed.
   char in_data[] = ":a!";

@@ -21,6 +21,11 @@ public:
   int next(int input) override { return input; }
 };
 
+class FloatIdentityFilter : public IFilter<float> {
+public:
+  float next(float input) override { return input; }
+};
+
 // Mirrors AutoSteering's internal thresholds (see AutoSteering.h) so test
 // measurements can be expressed relative to them instead of magic numbers.
 const int SIDE_DISTANCE_SETPOINT_CM = 25;
@@ -152,6 +157,29 @@ void test_avoiding_stays_avoiding_until_both_thresholds_clear(void) {
                     static_cast<int>(auto_steering.get_steering_state()));
 }
 
+void test_float_steering_command_rounds_to_nearest_degree(void) {
+  // 0.75 is exact in binary, so the expected values below are exact too.
+  const float GAIN = 0.75f;
+  Regulator_P<float> regulator(GAIN, SIDE_DISTANCE_SETPOINT_CM, 0, 45, -30);
+  FloatIdentityFilter filter;
+  AutoSteering<float> auto_steering(SIDE_DISTANCE_SETPOINT_CM, regulator,
+                                    filter);
+
+  DistanceMeasurements measurements;
+  measurements.front_distance_cm = FAR_DISTANCE_CM;
+  measurements.right_front_distance_cm = FAR_DISTANCE_CM;
+
+  // e = 5 -> 3.75 -> 83.75, rounds up to 84 (truncation would give 83)
+  measurements.right_distance_cm = SIDE_DISTANCE_SETPOINT_CM - 5;
+  TEST_ASSERT_EQUAL(SERVO_CENTER + 4,
+                    auto_steering.get_steering_command(measurements));
+
+  // e = -3 -> -2.25 -> 77.75, rounds up to 78 (truncation would give 77)
+  measurements.right_distance_cm = SIDE_DISTANCE_SETPOINT_CM + 3;
+  TEST_ASSERT_EQUAL(SERVO_CENTER - 2,
+                    auto_steering.get_steering_command(measurements));
+}
+
 int main(int argc, char **argv) {
   UNITY_BEGIN();
 
@@ -161,6 +189,7 @@ int main(int argc, char **argv) {
   RUN_TEST(test_avoiding_commands_max_left_steering);
   RUN_TEST(test_avoiding_returns_to_following_once_clear);
   RUN_TEST(test_avoiding_stays_avoiding_until_both_thresholds_clear);
+  RUN_TEST(test_float_steering_command_rounds_to_nearest_degree);
 
   UNITY_END();
 

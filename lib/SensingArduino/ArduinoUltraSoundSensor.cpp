@@ -21,7 +21,8 @@ unsigned long ArduinoUltraSoundSensor::get_distance_raw_cm() {
 unsigned long ArduinoUltraSoundSensor::get_distance_filtered_cm() {
   trigger_measurement();
 
-  m_measurement_filtered_cm = m_sonar_filter.next(m_measurement_raw_cm);
+  m_measurement_filtered_cm =
+      round_to_int(m_sonar_filter.next(m_measurement_raw_cm));
 
   return m_measurement_filtered_cm;
 }
