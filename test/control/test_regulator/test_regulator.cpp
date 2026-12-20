@@ -1,4 +1,5 @@
 #include "../../common/stop_simavr.h"
+#include "Fixed16.h"
 #include "Regulator.h"
 #include <unity.h>
 
@@ -115,6 +116,31 @@ void test_pd_regulator_keeps_last_error_across_insensitivity_band(void) {
                     regulator.action(SETPOINT_CM - THIRD_ERROR_CM));
 }
 
+void test_p_regulator_fixed16_supports_fractional_gain(void) {
+  // A gain between two whole numbers is impossible with Regulator_P<int>.
+  const Fixed16 GAIN = Fixed16::from_sixteenths(40); // 2.5
+  const int ERROR_CM = 5;
+  Regulator_P<Fixed16> regulator(GAIN, SETPOINT_CM, INSENSITIVITY_CM,
+                                 ACTION_LIMIT_UP, ACTION_LIMIT_BOTTOM);
+
+  TEST_ASSERT_EQUAL(200, // 12.5
+                    regulator.action(SETPOINT_CM - ERROR_CM).sixteenths());
+}
+
+void test_pd_regulator_fixed16_supports_fractional_derivative_gain(void) {
+  const Fixed16 GAIN = Fixed16::from_sixteenths(24);  // 1.5
+  const Fixed16 D_GAIN = Fixed16::from_sixteenths(4); // 0.25
+  const int FIRST_ERROR_CM = 5;
+  const int SECOND_ERROR_CM = 7;
+  Regulator_PD<Fixed16> regulator(GAIN, D_GAIN, SETPOINT_CM, INSENSITIVITY_CM,
+                                  ACTION_LIMIT_UP, ACTION_LIMIT_BOTTOM);
+
+  regulator.action(SETPOINT_CM - FIRST_ERROR_CM);
+  // 1.5 * 7 + (7 - 5) * 0.25 = 11
+  TEST_ASSERT_EQUAL(
+      11 * 16, regulator.action(SETPOINT_CM - SECOND_ERROR_CM).sixteenths());
+}
+
 int main(int argc, char **argv) {
   UNITY_BEGIN();
 
@@ -127,6 +153,9 @@ int main(int argc, char **argv) {
   RUN_TEST(test_pd_regulator_first_action_ignores_derivative);
   RUN_TEST(test_pd_regulator_adds_derivative_term_on_subsequent_action);
   RUN_TEST(test_pd_regulator_keeps_last_error_across_insensitivity_band);
+
+  RUN_TEST(test_p_regulator_fixed16_supports_fractional_gain);
+  RUN_TEST(test_pd_regulator_fixed16_supports_fractional_derivative_gain);
 
   UNITY_END();
 

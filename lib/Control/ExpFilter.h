@@ -1,6 +1,7 @@
 #ifndef EXP_FILTER_H
 #define EXP_FILTER_H
 
+#include "Fixed16.h"
 #include "IFilter.h"
 
 namespace ExpFilterMath {
@@ -14,6 +15,14 @@ template <typename T, int N> static float compute(float input, float state) {
   constexpr float state_weight = 1.0f - input_weight;
 
   return state_weight * state + input_weight * input;
+}
+
+// Same truncating formula as the int version, only at 1/16 resolution, so its
+// dead band shrinks from N - 1 to (N - 1) / 16.
+template <typename T, int N>
+static Fixed16 compute(Fixed16 input, Fixed16 state) {
+  return Fixed16::from_sixteenths(
+      ((N - 1L) * state.sixteenths() + input.sixteenths()) / N);
 }
 }; // namespace ExpFilterMath
 

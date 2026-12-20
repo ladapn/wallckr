@@ -1,6 +1,7 @@
 #ifndef ARDUINO_ULTRASOUND_SENSOR_H
 #define ARDUINO_ULTRASOUND_SENSOR_H
 
+#include "ControlValue.h"
 #include "ExpFilter.h"
 #include "IDistanceSensor.h"
 #include <NewPing.h>
@@ -17,7 +18,7 @@ class ArduinoUltraSoundSensor : public IDistanceSensor {
 
   NewPing m_sonar;
   static constexpr int FILTER_N = 4;
-  ExpFilter<int, FILTER_N> m_sonar_filter;
+  ExpFilter<ControlValue, FILTER_N> m_sonar_filter;
 
 public:
   ArduinoUltraSoundSensor(uint8_t trigger_pin, uint8_t echo_pin,

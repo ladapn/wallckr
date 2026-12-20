@@ -1,5 +1,6 @@
 #include "../../common/stop_simavr.h"
 #include "AutoSteering.h"
+#include "Fixed16.h"
 #include <unity.h>
 
 namespace {
@@ -19,6 +20,11 @@ public:
 class IdentityFilter : public IFilter<int> {
 public:
   int next(int input) override { return input; }
+};
+
+class Fixed16IdentityFilter : public IFilter<Fixed16> {
+public:
+  Fixed16 next(Fixed16 input) override { return input; }
 };
 
 // Mirrors AutoSteering's internal thresholds (see AutoSteering.h) so test
@@ -152,6 +158,28 @@ void test_avoiding_stays_avoiding_until_both_thresholds_clear(void) {
                     static_cast<int>(auto_steering.get_steering_state()));
 }
 
+void test_fixed16_steering_command_rounds_to_nearest_degree(void) {
+  const Fixed16 GAIN = Fixed16::from_sixteenths(12); // 0.75
+  Regulator_P<Fixed16> regulator(GAIN, SIDE_DISTANCE_SETPOINT_CM, 0, 45, -30);
+  Fixed16IdentityFilter filter;
+  AutoSteering<Fixed16> auto_steering(SIDE_DISTANCE_SETPOINT_CM, regulator,
+                                      filter);
+
+  DistanceMeasurements measurements;
+  measurements.front_distance_cm = FAR_DISTANCE_CM;
+  measurements.right_front_distance_cm = FAR_DISTANCE_CM;
+
+  // e = 5 -> 3.75 -> 83.75, rounds up to 84 (truncation would give 83)
+  measurements.right_distance_cm = SIDE_DISTANCE_SETPOINT_CM - 5;
+  TEST_ASSERT_EQUAL(SERVO_CENTER + 4,
+                    auto_steering.get_steering_command(measurements));
+
+  // e = -3 -> -2.25 -> 77.75, rounds up to 78 (truncation would give 77)
+  measurements.right_distance_cm = SIDE_DISTANCE_SETPOINT_CM + 3;
+  TEST_ASSERT_EQUAL(SERVO_CENTER - 2,
+                    auto_steering.get_steering_command(measurements));
+}
+
 int main(int argc, char **argv) {
   UNITY_BEGIN();
 
@@ -161,6 +189,7 @@ int main(int argc, char **argv) {
   RUN_TEST(test_avoiding_commands_max_left_steering);
   RUN_TEST(test_avoiding_returns_to_following_once_clear);
   RUN_TEST(test_avoiding_stays_avoiding_until_both_thresholds_clear);
+  RUN_TEST(test_fixed16_steering_command_rounds_to_nearest_degree);
 
   UNITY_END();
 

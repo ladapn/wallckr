@@ -1,5 +1,6 @@
 #include "../../common/stop_simavr.h"
 #include "ExpFilter.h"
+#include "Fixed16.h"
 #include <unity.h>
 
 void setUp(void) {
@@ -106,6 +107,31 @@ void test_step_N_10_float(void) {
   test_step<FILTER_N>(input, expected, sizeof(input) / sizeof(input[0]));
 }
 
+// The int filter truncates (3 * state + input) / 4 toward zero, so once the
+// remaining gap to the input is smaller than N it stops moving: a dead band of
+// N - 1 on the side away from zero. Fixed16 runs the same formula in 1/16
+// steps, so its band is (N - 1) / 16.
+void test_int_filter_stalls_short_of_target_fixed16_much_closer(void) {
+  constexpr int FILTER_N = 4;
+  const int TARGET = 15;
+  const int SETTLE_STEPS = 100;
+  ExpFilter<int, FILTER_N> int_filter;
+  ExpFilter<Fixed16, FILTER_N> fixed_filter;
+  int_filter.next(0);
+  fixed_filter.next(0);
+
+  int int_out = 0;
+  Fixed16 fixed_out = 0;
+  for (int i = 0; i < SETTLE_STEPS; i++) {
+    int_out = int_filter.next(TARGET);
+    fixed_out = fixed_filter.next(TARGET);
+  }
+
+  TEST_ASSERT_EQUAL(TARGET - (FILTER_N - 1), int_out);
+  TEST_ASSERT_EQUAL(TARGET * 16 - (FILTER_N - 1), fixed_out.sixteenths());
+  TEST_ASSERT_EQUAL(TARGET, round_to_int(fixed_out));
+}
+
 int main(int argc, char **argv) {
   UNITY_BEGIN();
 
@@ -113,6 +139,7 @@ int main(int argc, char **argv) {
   RUN_TEST(test_step_N_4_float);
   RUN_TEST(test_step_N_10_int);
   RUN_TEST(test_step_N_10_float);
+  RUN_TEST(test_int_filter_stalls_short_of_target_fixed16_much_closer);
 
   UNITY_END();
 

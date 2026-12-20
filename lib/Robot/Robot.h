@@ -3,6 +3,7 @@
 
 #include "AutoSteering.h"
 #include "Battery.h"
+#include "ControlValue.h"
 #include "ExternalCommandDecoder.h"
 #include "IRobotIndicators.h"
 #include "Motion.h"
@@ -27,7 +28,7 @@ class Robot {
   Sensing &robot_sensing;
   Battery &robot_battery;
   Motion &robot_motion;
-  AutoSteering<int> &wall_following_steering;
+  AutoSteering<ControlValue> &wall_following_steering;
 
   ExternalCommandDecoder &external_command_decoder;
 
@@ -47,8 +48,8 @@ public:
    * @param[in] indicators object representing indicator LEDs
    */
   Robot(Sensing &sensing, Battery &battery, Motion &motion,
-        AutoSteering<int> &steering, ExternalCommandDecoder &command_decoder,
-        IRobotIndicators &indicators)
+        AutoSteering<ControlValue> &steering,
+        ExternalCommandDecoder &command_decoder, IRobotIndicators &indicators)
       : robot_sensing(sensing), robot_battery(battery), robot_motion(motion),
         wall_following_steering(steering),
         external_command_decoder(command_decoder),
