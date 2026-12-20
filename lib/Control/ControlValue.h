@@ -1,10 +1,14 @@
 #ifndef CONTROL_VALUE_H
 #define CONTROL_VALUE_H
 
+#include <math.h>
+
 /**
- * Numeric type used by the steering control path: side distance regulator,
- * steering command filter, AutoSteering and the sonar filter. Changing it here
- * switches the whole chain (and the tests that follow it) at once.
+ * Numeric type used by the steering control path (side distance regulator,
+ * steering command filter, AutoSteering) and by the front sonar filter.
+ * Changing it here switches all of them, and the tests that follow it, at
+ * once. Supported types are int and float: those are the types that
+ * round_to_int() and ExpFilterMath::compute() have overloads for.
  */
 using ControlValue = float;
 
@@ -21,7 +25,7 @@ inline int round_to_int(int value) { return value; }
  * @copydoc round_to_int(int)
  */
 inline int round_to_int(float value) {
-  return static_cast<int>(value < 0 ? value - 0.5f : value + 0.5f);
+  return static_cast<int>(lroundf(value));
 }
 
 #endif // CONTROL_VALUE_H

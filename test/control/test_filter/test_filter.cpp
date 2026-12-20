@@ -106,9 +106,11 @@ void test_step_N_10_float(void) {
   test_step<FILTER_N>(input, expected, sizeof(input) / sizeof(input[0]));
 }
 
-// The int filter truncates (3 * state + input) / 4 toward zero, so once the
-// remaining gap to the input is smaller than N it stops moving: a dead band of
-// N - 1 on the side away from zero. The float filter has no such band.
+// The int filter truncates (3 * state + input) / 4 toward zero. While its
+// output moves away from zero, it stops moving once the remaining gap to the
+// input is smaller than N, so it can settle up to N - 1 short of the input.
+// (Moving toward zero, the truncation helps and it reaches the input.) The
+// float filter has no such dead band.
 void test_int_filter_stalls_short_of_target_float_does_not(void) {
   constexpr int FILTER_N = 4;
   const int TARGET = 15;
