@@ -42,15 +42,14 @@ void loop() {
                                       sonar_right_center};
   Sensing robot_sensing(distance_sensors, BLE_out);
 
-  ArduinoBatterySensor battery_sensor;
+  const uint8_t BATTERY_VOLTAGE_DIVIDER_FACTOR = 16;
+  ArduinoBatterySensor battery_sensor(BATTERY_VOLTAGE_DIVIDER_FACTOR);
   ArduinoCurrentSensor current_sensor;
   const int BATTERY_CELL_COUNT = 8;
-  const int BATTERY_VOLTAGE_DIVIDER_FACTOR = 16;
   const uint16_t BATTERY_CELL_CUTOFF_mVDC = 900;
-  const uint16_t BATTERY_PACK_CUTOFF_mVDC = BATTERY_CELL_CUTOFF_mVDC *
-                                            BATTERY_CELL_COUNT /
-                                            BATTERY_VOLTAGE_DIVIDER_FACTOR;
-  const uint16_t BATTERY_HYSTERESIS_mVDC = 50;
+  const uint16_t BATTERY_PACK_CUTOFF_mVDC =
+      BATTERY_CELL_CUTOFF_mVDC * BATTERY_CELL_COUNT;
+  const uint16_t BATTERY_HYSTERESIS_mVDC = 800;
   Battery robot_battery(battery_sensor, current_sensor, BLE_out,
                         BATTERY_PACK_CUTOFF_mVDC, BATTERY_HYSTERESIS_mVDC);
 
