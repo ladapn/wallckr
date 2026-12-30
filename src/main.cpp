@@ -8,6 +8,7 @@
 #include "ArduinoUltraSoundSensor.h"
 #include "Battery.h"
 #include "ControlValue.h"
+#include "ExpFilter.h"
 #include "PollingRobotRunner.h"
 #include "Robot.h"
 #include "RobotPrinter.h"
@@ -50,8 +51,14 @@ void loop() {
   const uint16_t BATTERY_PACK_CUTOFF_mVDC =
       BATTERY_CELL_CUTOFF_mVDC * BATTERY_CELL_COUNT;
   const uint16_t BATTERY_HYSTERESIS_mVDC = 800;
+  // Status checks run every 1 s (see TimeManager), so N = 4 gives a ~3.5 s
+  // time constant: smooths out single-sample ADC glitches while still catching
+  // sustained low voltage within a few seconds.
+  constexpr int BATTERY_FILTER_N = 4;
+  ExpFilter<float, BATTERY_FILTER_N> battery_voltage_filter;
   Battery robot_battery(battery_sensor, current_sensor, BLE_out,
-                        BATTERY_PACK_CUTOFF_mVDC, BATTERY_HYSTERESIS_mVDC);
+                        battery_voltage_filter, BATTERY_PACK_CUTOFF_mVDC,
+                        BATTERY_HYSTERESIS_mVDC);
 
   ArduinoMotorController motor_controller(MOTOR_DIRECTION_PIN, MOTOR_PWM_PIN,
                                           MOTOR_BRAKE_PIN);

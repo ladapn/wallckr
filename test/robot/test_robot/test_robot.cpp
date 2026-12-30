@@ -99,6 +99,11 @@ public:
   ControlValue next(ControlValue input) override { return input; }
 };
 
+class VoltageIdentityFilter : public IFilter<float> {
+public:
+  float next(float input) override { return input; }
+};
+
 const int SIDE_DISTANCE_SETPOINT_CM = 25;
 const int TURNING_RADIUS_CM = 15;
 const int AVOIDING_DISTANCE_THR_CM =
@@ -130,8 +135,10 @@ void test_perform_status_check_battery_ok_does_not_warn(void) {
   battery_sensor.voltage_mVDC = BATTERY_CUTOFF_mVDC + 1;
   SimulatedUART battery_stream;
   RobotPrinter battery_printer(battery_stream);
+  VoltageIdentityFilter voltage_filter;
   Battery robot_battery(battery_sensor, current_sensor, battery_printer,
-                        BATTERY_CUTOFF_mVDC, BATTERY_HYSTERESIS_mVDC);
+                        voltage_filter, BATTERY_CUTOFF_mVDC,
+                        BATTERY_HYSTERESIS_mVDC);
 
   StubMotorController motor;
   StubSteeringServo servo;
@@ -170,8 +177,10 @@ void test_perform_status_check_battery_dead_disables_motion_and_sensing(void) {
   battery_sensor.voltage_mVDC = BATTERY_CUTOFF_mVDC - 1;
   SimulatedUART battery_stream;
   RobotPrinter battery_printer(battery_stream);
+  VoltageIdentityFilter voltage_filter;
   Battery robot_battery(battery_sensor, current_sensor, battery_printer,
-                        BATTERY_CUTOFF_mVDC, BATTERY_HYSTERESIS_mVDC);
+                        voltage_filter, BATTERY_CUTOFF_mVDC,
+                        BATTERY_HYSTERESIS_mVDC);
 
   StubMotorController motor;
   StubSteeringServo servo;
@@ -228,8 +237,10 @@ void test_perform_automatic_action_updates_command_when_automatic(void) {
   battery_sensor.voltage_mVDC = BATTERY_CUTOFF_mVDC + 1;
   SimulatedUART battery_stream;
   RobotPrinter battery_printer(battery_stream);
+  VoltageIdentityFilter voltage_filter;
   Battery robot_battery(battery_sensor, current_sensor, battery_printer,
-                        BATTERY_CUTOFF_mVDC, BATTERY_HYSTERESIS_mVDC);
+                        voltage_filter, BATTERY_CUTOFF_mVDC,
+                        BATTERY_HYSTERESIS_mVDC);
 
   StubMotorController motor;
   StubSteeringServo servo;
@@ -279,8 +290,10 @@ void test_perform_automatic_action_ignored_when_manual(void) {
   battery_sensor.voltage_mVDC = BATTERY_CUTOFF_mVDC + 1;
   SimulatedUART battery_stream;
   RobotPrinter battery_printer(battery_stream);
+  VoltageIdentityFilter voltage_filter;
   Battery robot_battery(battery_sensor, current_sensor, battery_printer,
-                        BATTERY_CUTOFF_mVDC, BATTERY_HYSTERESIS_mVDC);
+                        voltage_filter, BATTERY_CUTOFF_mVDC,
+                        BATTERY_HYSTERESIS_mVDC);
 
   StubMotorController motor;
   StubSteeringServo servo;
@@ -326,8 +339,10 @@ void test_check_external_command_speed_applies_through_motion(void) {
   battery_sensor.voltage_mVDC = BATTERY_CUTOFF_mVDC + 1;
   SimulatedUART battery_stream;
   RobotPrinter battery_printer(battery_stream);
+  VoltageIdentityFilter voltage_filter;
   Battery robot_battery(battery_sensor, current_sensor, battery_printer,
-                        BATTERY_CUTOFF_mVDC, BATTERY_HYSTERESIS_mVDC);
+                        voltage_filter, BATTERY_CUTOFF_mVDC,
+                        BATTERY_HYSTERESIS_mVDC);
 
   StubMotorController motor;
   StubSteeringServo servo;
